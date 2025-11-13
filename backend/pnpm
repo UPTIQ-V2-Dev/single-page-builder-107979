@@ -1,0 +1,40 @@
+#!/bin/bash
+# Pnpm wrapper script
+
+# Try to use pnpm if available, otherwise fallback to npm
+if command -v pnpm >/dev/null 2>&1; then
+    exec pnpm "$@"
+elif command -v npm >/dev/null 2>&1; then
+    case "$1" in
+        "install")
+            exec npm install
+            ;;
+        "db:generate")
+            exec npm run db:generate
+            ;;
+        "typecheck") 
+            exec npm run typecheck
+            ;;
+        "eslint")
+            exec npm run eslint
+            ;;
+        "prettier")
+            exec npm run prettier
+            ;;
+        "add")
+            shift
+            exec npm install "$@"
+            ;;
+        "remove")
+            shift  
+            exec npm uninstall "$@"
+            ;;
+        *)
+            echo "Pnpm not available, using npm fallback for: $*"
+            exec npm "$@"
+            ;;
+    esac
+else
+    echo "Neither pnpm nor npm is available"
+    exit 1
+fi
